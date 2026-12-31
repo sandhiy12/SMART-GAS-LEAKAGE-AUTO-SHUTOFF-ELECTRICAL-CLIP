@@ -1,0 +1,83 @@
+#include <Servo.h>
+
+const int flameSensor = 2;
+const int buzzer = 8;
+const int servoPin = 9;
+
+Servo myServo;
+
+int previousFlameState = -1;
+
+void setup() {
+Serial.begin(9600);
+
+pinMode(flameSensor, INPUT);
+pinMode(buzzer, OUTPUT);
+
+myServo.attach(servoPin);
+myServo.write(0);
+
+digitalWrite(buzzer, LOW);
+
+Serial.println();
+Serial.println("==========================================");
+Serial.println("       FIRE DETECTION & ALERT SYSTEM      ");
+Serial.println("==========================================");
+Serial.println(" System Status : ONLINE");
+Serial.println(" Sensor        : FLAME SENSOR");
+Serial.println(" Buzzer        : READY");
+Serial.println(" Servo Motor   : READY");
+Serial.println("------------------------------------------");
+Serial.println(" Monitoring surroundings for flames...");
+Serial.println();
+}
+
+void loop() {
+int sensorValue = digitalRead(flameSensor);
+
+// LOW = Flame detected for your sensor
+int flameDetected = (sensorValue == LOW) ? 1 : 0;
+
+// Display only when the state changes
+if (flameDetected != previousFlameState) {
+Serial.println("------------------------------------------");
+
+if (flameDetected == 1) {
+  Serial.println("           !!! WARNING !!!");
+  Serial.println("         🔥 FLAME DETECTED 🔥");
+  Serial.println("------------------------------------------");
+  Serial.println(" Flame Status : DETECTED (1)");
+  Serial.println(" Buzzer       : BEEPING");
+  Serial.println(" Servo Motor  : ROTATING TO 90 DEG");
+  Serial.println(" Action       : ALERT ACTIVATED");
+} else {
+  Serial.println("           SYSTEM NORMAL");
+  Serial.println("------------------------------------------");
+  Serial.println(" Flame Status : NOT DETECTED (0)");
+  Serial.println(" Buzzer       : OFF");
+  Serial.println(" Servo Motor  : POSITION 0 DEG");
+  Serial.println(" Action       : MONITORING");
+}
+
+Serial.println("------------------------------------------");
+Serial.println();
+
+previousFlameState = flameDetected;
+
+}
+
+if (flameDetected == 1) {
+myServo.write(90);
+
+// Repeated buzzer beep
+digitalWrite(buzzer, HIGH);
+delay(100);
+digitalWrite(buzzer, LOW);
+delay(100);
+
+} else {
+myServo.write(0);
+digitalWrite(buzzer, LOW);
+delay(100);
+}
+}
